@@ -1,0 +1,9 @@
+{
+    "module_name": "Loki_AdminUrlRewrite",
+    "composer_name": "loki/magento2-admin-url-rewrite",
+    "sequence": [
+        "Loki_AdminComponents",
+        "Magento_Backend",
+        "Magento_UrlRewrite"
+    ]
+}
