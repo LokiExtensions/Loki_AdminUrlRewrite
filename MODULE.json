@@ -4,6 +4,8 @@
     "sequence": [
         "Loki_AdminComponents",
         "Magento_Backend",
+        "Magento_Store",
+        "Magento_Ui",
         "Magento_UrlRewrite"
     ],
     "phpcs_severity": "6",
