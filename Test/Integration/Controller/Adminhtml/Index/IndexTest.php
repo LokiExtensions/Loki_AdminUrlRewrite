@@ -2,6 +2,7 @@
 
 namespace Loki\AdminUrlRewrite\Test\Integration\Controller\Adminhtml\Index;
 
+use Magento\Framework\App\Response\Http as HttpResponse;
 use Magento\TestFramework\TestCase\AbstractBackendController;
 
 /**
@@ -20,8 +21,10 @@ class IndexTest extends AbstractBackendController
     {
         $this->dispatch($this->uri);
 
-        $this->assertSame(200, $this->getResponse()->getHttpResponseCode());
-        $body = (string)$this->getResponse()->getBody();
+        /** @var HttpResponse $response */
+        $response = $this->getResponse();
+        $this->assertSame(200, $response->getHttpResponseCode());
+        $body = (string)$response->getBody();
         $this->assertStringContainsString('name="namespace" value="url_rewrite_listing"', $body);
         $this->assertStringContainsString('url_rewrite/massDelete', $body);
         $this->assertStringContainsString('url_rewrite/inlineEdit', $body);
