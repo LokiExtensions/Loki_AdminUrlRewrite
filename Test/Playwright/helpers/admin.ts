@@ -2,9 +2,16 @@ import {expect, Page} from '@playwright/test';
 import {execFileSync} from 'node:child_process';
 
 export const adminPath = process.env.MAGENTO_BACKEND_FRONTNAME || process.env.ADMIN_PATH || 'admin';
+export const adminUsername = process.env.MAGENTO_ADMIN_USER || process.env.ADMIN_USER || 'admin@loki-checkout.com';
 
-export async function adminLogin(page: Page): Promise<void> {
-    const username = process.env.MAGENTO_ADMIN_USER || process.env.ADMIN_USER || 'admin@loki-checkout.com';
+export function requireIsolatedHarness(): void {
+    if (process.env.LOKI_URL_REWRITE_ISOLATED !== '1' || !process.env.MAGENTO_ROOT) {
+        throw new Error('URL rewrite tests require an isolated disposable installation: set LOKI_URL_REWRITE_ISOLATED=1 and MAGENTO_ROOT explicitly.');
+    }
+}
+
+export async function adminLogin(page: Page, username: string = adminUsername): Promise<void> {
+    requireIsolatedHarness();
     const password = process.env.MAGENTO_ADMIN_PASSWORD || process.env.ADMIN_PASSWORD || 'P@ssw0rd1234';
     await page.goto(`/${adminPath}/`);
     await page.locator('input[name="login[username]"]').fill(username);
@@ -14,7 +21,8 @@ export async function adminLogin(page: Page): Promise<void> {
 }
 
 export function magento(...args: string[]): string {
-    const root = process.env.MAGENTO_ROOT || '/tmp/magento';
+    requireIsolatedHarness();
+    const root = process.env.MAGENTO_ROOT!;
     const phpContainer = process.env.PHP_CONTAINER;
     return (phpContainer
         ? execFileSync('docker', ['exec', '-w', root, phpContainer, ...args], {encoding: 'utf8'})
@@ -24,6 +32,21 @@ export function magento(...args: string[]): string {
 
 export function sql(query: string): string {
     return magento('magerun2', '--skip-root-check', '--no-interaction', 'db:query', query);
+}
+
+function bootstrapPhp(statement: string): string {
+    return magento('php', '-r', `require 'app/bootstrap.php';
+        $objectManager = \\Magento\\Framework\\App\\Bootstrap::create(BP, $_SERVER)->getObjectManager();
+        ${statement}`);
+}
+
+export function cleanApplicationCache(): void {
+    bootstrapPhp('$objectManager->get(\\Magento\\Framework\\App\\CacheInterface::class)->clean();');
+}
+
+export function secretKey(route: string, controller: string, action: string, formKey: string): string {
+    const argument = Buffer.from(route + controller + action + formKey, 'utf8').toString('base64');
+    return bootstrapPhp(`echo $objectManager->get(\\Magento\\Framework\\Encryption\\EncryptorInterface::class)->getHash(base64_decode('${argument}'));`);
 }
 
 export async function gotoMenuLink(page: Page, routePart: string): Promise<void> {

@@ -1,13 +1,26 @@
 import {expect, Locator, Page} from '@playwright/test';
 import {randomBytes} from 'node:crypto';
-import {sql} from './admin';
+import {adminUsername, sql} from './admin';
 
 export function createMarker(): string {
     return 'lokiqa' + randomBytes(5).toString('hex').replace(/[0-9]/g, c => 'ghijklmnop'[Number(c)]);
 }
 
 export function resetBookmarks(namespace: string): void {
-    sql(`DELETE FROM ui_bookmark WHERE namespace = '${namespace}'`);
+    sql(`DELETE FROM ui_bookmark WHERE namespace = ${sqlText(namespace)} AND user_id IN (SELECT user_id FROM admin_user WHERE username = ${sqlText(adminUsername)})`);
+}
+
+export function sqlText(value: string): string {
+    return `CONVERT(0x${Buffer.from(value, 'utf8').toString('hex')} USING utf8mb4)`;
+}
+
+export function fixtureStoreId(): string {
+    const code = process.env.MAGENTO_TEST_STORE_CODE;
+    const stores = sqlRows(`SELECT store_id FROM store WHERE store_id > 0 AND is_active = 1${code ? ` AND code = ${sqlText(code)}` : ''} ORDER BY store_id LIMIT 1`);
+    if (stores.length !== 1) {
+        throw new Error('No active storefront found for URL rewrite fixtures.');
+    }
+    return stores[0][0];
 }
 
 export function sqlRows(query: string): string[][] {
@@ -50,8 +63,37 @@ export async function lokiUpdate(page: Page, action: () => Promise<unknown>): Pr
         response => response.url().includes('/loki_components/index/html/') && response.request().method() === 'POST'
     );
     await action();
-    expect((await response).status()).toBe(200);
-    await page.waitForTimeout(100);
+    const result = await response;
+    expect(result.status()).toBe(200);
+    await result.finished();
+    await waitForLokiGrid(page);
+}
+
+export async function lokiOpenFilters(page: Page): Promise<void> {
+    const apply = lokiGrid(page).locator('[data-action="grid-filter-apply"]');
+    if (!await apply.isVisible()) {
+        await lokiGrid(page).getByRole('button', {name: 'Filters'}).click();
+    }
+    await expect(apply).toBeVisible();
+}
+
+export async function lokiFilter(page: Page, values: Record<string, string>): Promise<void> {
+    await lokiOpenFilters(page);
+    for (const [name, value] of Object.entries(values)) {
+        const field = lokiGrid(page).locator(`[data-name="${name}"]`);
+        if (await field.evaluate(element => element.tagName === 'SELECT')) {
+            await field.selectOption(value);
+        } else {
+            await field.fill(value);
+            await field.dispatchEvent('change');
+        }
+    }
+    await lokiUpdate(page, () => lokiGrid(page).locator('[data-action="grid-filter-apply"]').click());
+}
+
+export async function lokiPageSize(page: Page, limit: number): Promise<void> {
+    await lokiGrid(page).locator('.selectmenu-toggle').click();
+    await lokiUpdate(page, () => lokiGrid(page).locator(`button[data-limit="${limit}"]`).click());
 }
 
 export async function lokiSearch(page: Page, keyword: string): Promise<void> {
@@ -70,6 +112,7 @@ export async function lokiSort(page: Page, column: string, direction: 'ASC' | 'D
         }
         await lokiUpdate(page, () => header.click());
     }
+    await expect(header).toHaveClass(direction === 'ASC' ? /_ascend/ : /_descend/);
 }
 
 export function coreGrid(page: Page, namespace: string): Locator {
@@ -81,9 +124,7 @@ export async function waitForCoreGrid(page: Page, namespace: string): Promise<vo
     await expect(page.locator('.admin__data-grid-loading-mask:visible')).toHaveCount(0, {timeout: 30000});
 }
 
-/**
- * IDs in the first data column of the core grid (the column after the row checkboxes)
- */
+
 export async function coreRowIds(page: Page, namespace: string, hasCheckboxes = true): Promise<string[]> {
     await waitForCoreGrid(page, namespace);
     const column = hasCheckboxes ? 2 : 1;
