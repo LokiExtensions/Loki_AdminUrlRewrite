@@ -7,4 +7,17 @@
             </argument>
         </arguments>
     </type>
+
+    <type name="Magento\UrlRewrite\Controller\Adminhtml\Url\Rewrite\Edit">
+        <plugin name="Loki_AdminUrlRewrite::returnToGridOnEdit" type="Loki\AdminUrlRewrite\Plugin\ReturnToLokiGridPlugin"/>
+    </type>
+    <type name="Magento\UrlRewrite\Controller\Adminhtml\Url\Rewrite\Save">
+        <plugin name="Loki_AdminUrlRewrite::returnToGridOnSave" type="Loki\AdminUrlRewrite\Plugin\ReturnToLokiGridPlugin"/>
+    </type>
+    <type name="Magento\UrlRewrite\Controller\Adminhtml\Url\Rewrite\Delete">
+        <plugin name="Loki_AdminUrlRewrite::returnToGridOnDelete" type="Loki\AdminUrlRewrite\Plugin\ReturnToLokiGridPlugin"/>
+    </type>
+    <type name="Magento\Backend\Block\Widget\Button\Toolbar">
+        <plugin name="Loki_AdminUrlRewrite::returnToGridButton" type="Loki\AdminUrlRewrite\Plugin\ReturnToLokiGridButtonPlugin"/>
+    </type>
 </config>
