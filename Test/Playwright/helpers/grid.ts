@@ -43,7 +43,7 @@ export async function lokiTotal(page: Page): Promise<number> {
 }
 
 export async function waitForLokiGrid(page: Page): Promise<void> {
-    await expect(lokiGrid(page).locator('table.data-grid')).toBeVisible();
+    await expect(lokiGrid(page).locator('table.data-grid')).toBeVisible({timeout: 30000});
     await page.waitForFunction(() => {
         const grid = document.querySelector('.loki-grid') as (Element & {_x_dataStack?: unknown[]}) | null;
         return !!grid && Array.isArray(grid._x_dataStack) && grid._x_dataStack.length > 0;

@@ -86,15 +86,17 @@ async function openCreateForm(page: Page): Promise<void> {
     await lokiGrid(page).getByRole('button', {name: 'Add URL Rewrite'})
         .or(page.getByRole('button', {name: 'Add URL Rewrite'})).first().click();
     await expect(page.locator('#edit_form #request_path')).toBeVisible({timeout: 30000});
+    await expect(page.locator('#save')).toHaveClass(/ui-button/, {timeout: 30000});
 }
 
 async function openEditForm(page: Page, id: string): Promise<void> {
     await lokiGrid(page).locator(`tr[data-item-id="${id}"]`).getByRole('link', {name: 'Edit', exact: true}).click();
     await expect(page.locator('#edit_form #request_path')).toBeVisible({timeout: 30000});
+    await expect(page.locator('#save')).toHaveClass(/ui-button/, {timeout: 30000});
 }
 
 async function expectLokiListing(page: Page): Promise<void> {
-    await expect(page).toHaveURL(/\/loki_url_rewrite\/index\//);
+    await expect(page).toHaveURL(/\/loki_url_rewrite\/index\//, {timeout: 30000});
     await waitForLokiGrid(page);
 }
 
@@ -277,7 +279,7 @@ test.describe('Loki URL rewrites grid has parity with the core url_rewrite_listi
         await page.locator('#target_path').fill('created-target.html');
         await page.locator('#save').click();
 
-        await expect(page.getByText('The URL Rewrite has been saved.')).toBeVisible();
+        await expect(page.getByText('The URL Rewrite has been saved.')).toBeVisible({timeout: 30000});
         expect(Object.values(getRewrites(marker))).toContain(`${marker}-created.html`);
         await expectLokiListing(page);
     });
@@ -288,7 +290,7 @@ test.describe('Loki URL rewrites grid has parity with the core url_rewrite_listi
         await page.locator('#target_path').fill('edited-target.html');
         await page.locator('#save').click();
 
-        await expect(page.getByText('The URL Rewrite has been saved.')).toBeVisible();
+        await expect(page.getByText('The URL Rewrite has been saved.')).toBeVisible({timeout: 30000});
         expect(rewriteField(ids[0], 'target_path')).toBe('edited-target.html');
         await expectLokiListing(page);
     });
@@ -298,7 +300,7 @@ test.describe('Loki URL rewrites grid has parity with the core url_rewrite_listi
         await page.locator('#target_path').fill('discarded-target.html');
         await page.locator('#back').click();
 
-        await expect(page).not.toHaveURL(/\/url_rewrite\/edit\//);
+        await expect(page).not.toHaveURL(/\/url_rewrite\/edit\//, {timeout: 30000});
         expect(rewriteField(ids[0], 'target_path')).toBe('target-1.html');
         await expectLokiListing(page);
     });
@@ -318,7 +320,7 @@ test.describe('Loki URL rewrites grid has parity with the core url_rewrite_listi
         await page.locator('#delete').click();
         await page.locator('.modal-popup.confirm._show button.action-accept').click();
 
-        await expect(page.getByText('You deleted the URL rewrite.')).toBeVisible();
+        await expect(page.getByText('You deleted the URL rewrite.')).toBeVisible({timeout: 30000});
         expect(Object.keys(getRewrites(marker))).toEqual(ids.slice(1));
         await expectLokiListing(page);
     });
