@@ -5,7 +5,9 @@ namespace Loki\AdminUrlRewrite\Test\Integration;
 
 use Loki\AdminUrlRewrite\Controller\Adminhtml\Transfer\Export;
 use Loki\AdminUrlRewrite\Model\Transfer\Csv;
+use Magento\Backend\Model\Auth\Session;
 use Magento\Framework\App\Request\Http as HttpRequest;
+use Magento\TestFramework\Fixture\AppArea;
 
 class ExportControllerTest extends AbstractTransferController
 {
@@ -19,8 +21,10 @@ class ExportControllerTest extends AbstractTransferController
         $this->postWithFormKey(['excluded' => 'false']);
     }
 
+    #[AppArea('adminhtml')]
     public function testExportReturnsCsvAttachment(): void
     {
+        $this->_objectManager->get(Session::class)->setIsFirstPageAfterLogin(false);
         $response = $this->_objectManager->create(Export::class)->execute();
         ob_start();
         $response->sendResponse();

@@ -7,10 +7,10 @@ use Loki\AdminUrlRewrite\Model\Transfer\Csv;
 use Loki\AdminUrlRewrite\Model\Transfer\Exporter;
 use Loki\AdminUrlRewrite\Model\Transfer\Importer;
 use Loki\AdminUrlRewrite\Model\Transfer\Validator;
+use Loki\AdminUrlRewrite\Test\Fixture\CmsPage;
 use Magento\Catalog\Test\Fixture\Category;
 use Magento\Catalog\Test\Fixture\Product;
 use Magento\Cms\Api\PageRepositoryInterface;
-use Magento\Cms\Test\Fixture\Page;
 use Magento\Framework\App\Filesystem\DirectoryList;
 use Magento\Framework\App\RequestInterface;
 use Magento\Framework\App\ResourceConnection;
@@ -87,7 +87,7 @@ class TransferTest extends TestCase
     }
 
     #[DbIsolation(true)]
-    #[DataFixture(Page::class, as: 'page')]
+    #[DataFixture(CmsPage::class, as: 'page')]
     public function testWithoutCatalogOnlyProductAndCategoryRowsAreRejected(): void
     {
         $page = (string)DataFixtureStorageManager::getStorage()->get('page')->getId();
@@ -115,7 +115,7 @@ class TransferTest extends TestCase
     }
 
     #[DataFixture(Store::class, as: 'store')]
-    #[DataFixture(Page::class, as: 'page')]
+    #[DataFixture(CmsPage::class, as: 'page')]
     public function testCmsPageMustBeAssignedToTheStore(): void
     {
         $fixtures = DataFixtureStorageManager::getStorage();
@@ -136,7 +136,7 @@ class TransferTest extends TestCase
     #[Config('catalog/seo/generate_category_product_rewrites', 1)]
     #[DataFixture(Category::class, as: 'category')]
     #[DataFixture(Product::class, ['category_ids' => ['$category.id$']], as: 'product')]
-    #[DataFixture(Page::class, as: 'page')]
+    #[DataFixture(CmsPage::class, as: 'page')]
     public function testUnfilteredExportImportsAgainWithNativeValues(): void
     {
         $objectManager = Bootstrap::getObjectManager();
