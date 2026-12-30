@@ -1,0 +1,14 @@
+<?php
+declare(strict_types=1);
+
+use Magento\Framework\Escaper;
+use Magento\Framework\View\Element\Template;
+
+/** @var Template $block */
+/** @var Escaper $escaper */
+?>
+<p>
+    <a class="action-default" href="<?= $escaper->escapeUrl($block->getUrl('loki_url_rewrite/transfer/index')) ?>">
+        <?= $escaper->escapeHtml(__('Import URL rewrites')) ?>
+    </a>
+</p>

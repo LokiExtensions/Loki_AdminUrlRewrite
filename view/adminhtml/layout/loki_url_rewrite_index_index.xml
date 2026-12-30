@@ -3,13 +3,24 @@
     <update handle="loki_admin_components_grid"/>
     <body>
         <referenceContainer name="content">
+            <block name="loki_url_rewrite.import_link" before="loki_url_rewrite.grid"
+                   template="Loki_AdminUrlRewrite::transfer/link.phtml" aclResource="Loki_AdminUrlRewrite::import"/>
             <block name="loki_url_rewrite.grid" template="Loki_AdminComponents::grid.phtml">
                 <arguments>
                     <argument name="ui_component" xsi:type="string">url_rewrite_listing</argument>
                     <argument name="ui_component_route" xsi:type="string">adminhtml/url_rewrite</argument>
                     <argument name="acl_resource" xsi:type="string">Magento_UrlRewrite::urlrewrite</argument>
+                    <argument name="export_options" xsi:type="array">
+                        <item name="csv" xsi:type="array">
+                            <item name="value" xsi:type="string">csv</item>
+                            <item name="label" xsi:type="string" translate="true">CSV (native fields)</item>
+                            <item name="url" xsi:type="url" path="loki_url_rewrite/transfer/export"/>
+                        </item>
+                    </argument>
                 </arguments>
             </block>
         </referenceContainer>
+        <block name="loki-admin.grid.export" template="Loki_AdminComponents::grid/export.phtml"
+               aclResource="Loki_AdminUrlRewrite::export"/>
     </body>
 </page>

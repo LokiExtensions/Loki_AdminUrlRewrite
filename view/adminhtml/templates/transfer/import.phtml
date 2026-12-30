@@ -1,0 +1,126 @@
+<?php
+declare(strict_types=1);
+
+use Loki\AdminUrlRewrite\Model\Transfer\Csv;
+use Magento\Framework\Escaper;
+use Magento\Framework\View\Element\Template;
+
+/** @var Template $block */
+/** @var Escaper $escaper */
+$preview = $block->getData('preview');
+$token = (string)$block->getData('token');
+$rejected = is_array($preview) && $preview['errors'] !== [];
+$displayLimit = 100;
+?>
+<?php if ($rejected): ?>
+    <div id="rewrite-import-errors" class="message message-error error" role="alert" tabindex="-1" autofocus>
+        <h2><?= $escaper->escapeHtml(__('Import rejected: %1 records have errors', count($preview['errors']))) ?></h2>
+        <p>
+            <?= $escaper->escapeHtml(__('Nothing was imported. Fix every error below and upload the whole CSV again.')) ?>
+        </p>
+    </div>
+    <div class="admin__data-grid-wrap">
+        <table class="data-grid" data-role="rewrite-preview">
+            <caption><?= $escaper->escapeHtml(__('CSV record errors (header is record 1)')) ?></caption>
+            <thead>
+            <tr>
+                <th scope="col"><?= $escaper->escapeHtml(__('Record')) ?></th>
+                <th scope="col"><?= $escaper->escapeHtml(__('Request path')) ?></th>
+                <th scope="col"><?= $escaper->escapeHtml(__('Store ID')) ?></th>
+                <th scope="col"><?= $escaper->escapeHtml(__('Error')) ?></th>
+            </tr>
+            </thead>
+            <tbody>
+            <?php foreach ($preview['errors'] as $number => $error): ?>
+                <tr>
+                    <th scope="row"><?= (int)$number ?></th>
+                    <td><?= $escaper->escapeHtml($preview['rows'][$number]['request_path'] ?? '') ?></td>
+                    <td><?= $escaper->escapeHtml($preview['rows'][$number]['store_id'] ?? '') ?></td>
+                    <td><?= $escaper->escapeHtml($error) ?></td>
+                </tr>
+            <?php endforeach; ?>
+            </tbody>
+        </table>
+    </div>
+<?php endif; ?>
+<div id="rewrite-csv-help">
+    <p><?= $escaper->escapeHtml(__('Create only: existing rewrites are never updated or replaced.')) ?></p>
+    <p>
+        <?= $escaper->escapeHtml(__(
+            'A file is required: UTF-8 CSV with at most 10,000 rewrites and 10 MiB.'
+            . ' Use native IDs from this installation.'
+        )) ?>
+    </p>
+    <p><?= $escaper->escapeHtml(__('Columns: %1', implode(', ', Csv::FIELDS))) ?></p>
+    <p>
+        <?= $escaper->escapeHtml(
+            __('Export escapes formula-like cells with one apostrophe. Import reverses that prefix.')
+        ) ?>
+    </p>
+</div>
+<form method="post" enctype="multipart/form-data"
+      action="<?= $escaper->escapeUrl($block->getUrl('loki_url_rewrite/transfer/preview')) ?>">
+    <?= /* @noEscape */ $block->getBlockHtml('formkey') ?>
+    <input type="hidden" name="MAX_FILE_SIZE" value="<?= (int)Csv::MAX_BYTES ?>">
+    <label for="rewrite-csv-file"><?= $escaper->escapeHtml(__('CSV file')) ?></label>
+    <input type="file" id="rewrite-csv-file" name="csv_file" accept=".csv,text/csv" required
+           aria-describedby="rewrite-csv-help<?= $rejected ? ' rewrite-import-errors' : '' ?>">
+    <button class="action-default primary" type="submit">
+        <?= $escaper->escapeHtml(__('Preview import')) ?>
+    </button>
+</form>
+<?php if (is_array($preview) && !$rejected): ?>
+    <h2><?= $escaper->escapeHtml(__('Import preview')) ?></h2>
+    <p>
+        <?= $escaper->escapeHtml(__(
+            'All %1 rows are valid. Preview expires in 20 hours; commit validates again.',
+            count($preview['rows'])
+        )) ?>
+    </p>
+    <?php if (count($preview['rows']) > $displayLimit): ?>
+        <p>
+            <?= $escaper->escapeHtml(__(
+                'Showing the first %1 rows; all %2 rows will be imported.',
+                $displayLimit,
+                count($preview['rows'])
+            )) ?>
+        </p>
+    <?php endif; ?>
+    <div class="admin__data-grid-wrap">
+        <table class="data-grid" data-role="rewrite-preview">
+            <caption><?= $escaper->escapeHtml(__('CSV record results (header is record 1)')) ?></caption>
+            <thead>
+            <tr>
+                <th scope="col"><?= $escaper->escapeHtml(__('Record')) ?></th>
+                <th scope="col"><?= $escaper->escapeHtml(__('Request path')) ?></th>
+                <th scope="col"><?= $escaper->escapeHtml(__('Store ID')) ?></th>
+                <th scope="col"><?= $escaper->escapeHtml(__('Status')) ?></th>
+            </tr>
+            </thead>
+            <tbody>
+            <?php foreach (array_slice($preview['rows'], 0, $displayLimit, true) as $number => $row): ?>
+                <tr>
+                    <th scope="row"><?= (int)$number ?></th>
+                    <td><?= $escaper->escapeHtml($row['request_path']) ?></td>
+                    <td><?= $escaper->escapeHtml($row['store_id']) ?></td>
+                    <td><?= $escaper->escapeHtml(__('Valid')) ?></td>
+                </tr>
+            <?php endforeach; ?>
+            </tbody>
+        </table>
+    </div>
+    <?php if ($token !== ''): ?>
+        <form method="post" action="<?= $escaper->escapeUrl($block->getUrl('loki_url_rewrite/transfer/commit')) ?>">
+            <?= /* @noEscape */ $block->getBlockHtml('formkey') ?>
+            <input type="hidden" name="token" value="<?= $escaper->escapeHtmlAttr($token) ?>">
+            <button type="submit" class="action-default primary">
+                <?= $escaper->escapeHtml(__('Import rewrites')) ?>
+            </button>
+        </form>
+    <?php endif; ?>
+<?php endif; ?>
+<p>
+    <a href="<?= $escaper->escapeUrl($block->getUrl('loki_url_rewrite/index/index')) ?>">
+        <?= $escaper->escapeHtml(__('Back to URL rewrites')) ?>
+    </a>
+</p>
