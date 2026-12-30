@@ -6,6 +6,7 @@ namespace Loki\AdminUrlRewrite\Model\Transfer;
 use Magento\Cms\Api\Data\PageInterface;
 use Magento\Framework\App\ResourceConnection;
 use Magento\Framework\EntityManager\MetadataPool;
+use Magento\Framework\Module\Manager;
 
 class Validator
 {
@@ -13,7 +14,8 @@ class Validator
         private readonly Csv $csv,
         private readonly RowValidator $rowValidator,
         private readonly ResourceConnection $resource,
-        private readonly MetadataPool $metadataPool
+        private readonly MetadataPool $metadataPool,
+        private readonly Manager $moduleManager
     ) {
     }
 
@@ -21,8 +23,15 @@ class Validator
     {
         $result = $this->csv->parse($content);
         $valid = [];
+        $catalogEnabled = $this->moduleManager->isEnabled('Magento_Catalog');
         foreach ($result['rows'] as $number => $row) {
             $errors = $this->rowValidator->validate($row);
+            if ($errors === [] && !$catalogEnabled && in_array($row['entity_type'], ['product', 'category'], true)) {
+                $errors['entity_type'] = (string)__(
+                    'entity_type %1 cannot be validated because the Magento_Catalog module is not enabled.',
+                    $row['entity_type']
+                );
+            }
             if ($errors !== []) {
                 $result['errors'][$number] = implode(' ', $errors);
             } else {
@@ -32,7 +41,7 @@ class Validator
         if ($valid === []) {
             return $result;
         }
-        $references = $this->references($valid);
+        $references = $this->references($valid, $catalogEnabled);
         foreach ($valid as $number => $row) {
             $error = $this->relationshipError($row, $references);
             if ($error !== '') {
@@ -44,7 +53,7 @@ class Validator
         return $result;
     }
 
-    private function references(array $rows): array
+    private function references(array $rows, bool $catalogEnabled): array
     {
         $connection = $this->resource->getConnection();
         $products = [];
@@ -75,20 +84,16 @@ class Validator
                 ['root_category_id']
             )
             ->where('s.store_id IN (?)', array_unique(array_column($rows, 'store_id'))));
-        $categoryRows = $connection->fetchAssoc($connection->select()
-            ->from($this->resource->getTableName('catalog_category_entity'), ['entity_id', 'path'])
-            ->where('entity_id IN (?)', array_unique($categories ?: [0])));
-        $websites = $connection->fetchAll($connection->select()
-            ->from($this->resource->getTableName('catalog_product_website'), ['product_id', 'website_id'])
-            ->where('product_id IN (?)', array_unique($products ?: [0])));
-        $assignments = $connection->fetchAll($connection->select()
-            ->from(['p' => $this->resource->getTableName('catalog_category_product')], ['product_id'])
-            ->join(
-                ['c' => $this->resource->getTableName('catalog_category_entity')],
-                'p.category_id = c.entity_id',
-                ['path']
-            )
-            ->where('p.product_id IN (?)', array_unique($relatedProducts ?: [0])));
+        $categoryRows = [];
+        $websites = [];
+        $assignments = [];
+        if ($catalogEnabled) {
+            [$categoryRows, $websites, $assignments] = $this->catalogReferences(
+                $categories,
+                $products,
+                $relatedProducts
+            );
+        }
         $productWebsites = [];
         foreach ($websites as $website) {
             $productWebsites[$website['product_id']][$website['website_id']] = true;
@@ -104,6 +109,26 @@ class Validator
             'websites' => $productWebsites, 'assignments' => $productCategories,
             'pages' => $this->pageStores($pages)
         ];
+    }
+
+    private function catalogReferences(array $categories, array $products, array $relatedProducts): array
+    {
+        $connection = $this->resource->getConnection();
+        $categoryRows = $connection->fetchAssoc($connection->select()
+            ->from($this->resource->getTableName('catalog_category_entity'), ['entity_id', 'path'])
+            ->where('entity_id IN (?)', array_unique($categories ?: [0])));
+        $websites = $connection->fetchAll($connection->select()
+            ->from($this->resource->getTableName('catalog_product_website'), ['product_id', 'website_id'])
+            ->where('product_id IN (?)', array_unique($products ?: [0])));
+        $assignments = $connection->fetchAll($connection->select()
+            ->from(['p' => $this->resource->getTableName('catalog_category_product')], ['product_id'])
+            ->join(
+                ['c' => $this->resource->getTableName('catalog_category_entity')],
+                'p.category_id = c.entity_id',
+                ['path']
+            )
+            ->where('p.product_id IN (?)', array_unique($relatedProducts ?: [0])));
+        return [$categoryRows, $websites, $assignments];
     }
 
     private function pageStores(array $pageIds): array

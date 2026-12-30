@@ -78,6 +78,14 @@ The [CSV contract](../README.md#csv-transfer-contract) specifies UTF-8 RFC 4180 
 **Then** the invalid references are reported and the import is rejected,
 **And** no ID is remapped to another store or entity.
 
+### when-the-catalog-module-is-not-enabled
+
+**Given** an installation where Magento Catalog is not enabled,
+**When** I preview rows with entity type `product` or `category`,
+**Then** each such row is reported with an `entity_type` error naming Magento_Catalog,
+**And** the import is rejected without reading any catalog table,
+**And** custom and CMS page rows are validated as usual.
+
 ### when-importing-generated-rewrite-data
 
 **Given** valid generated rewrite data referring to existing entities in this installation,

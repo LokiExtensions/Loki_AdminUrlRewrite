@@ -17,6 +17,7 @@ use Magento\Framework\App\ResourceConnection;
 use Magento\Framework\App\ResourceConnection\ConnectionFactory;
 use Magento\Framework\Exception\LocalizedException;
 use Magento\Framework\Filesystem;
+use Magento\Framework\Module\Manager;
 use Magento\Store\Model\StoreManagerInterface;
 use Magento\Store\Test\Fixture\Store;
 use Magento\TestFramework\Fixture\AppArea;
@@ -83,6 +84,34 @@ class TransferTest extends TestCase
         self::assertStringStartsWith('entity_id', $errors[3]);
         self::assertStringStartsWith('entity_id', $errors[4]);
         self::assertStringStartsWith('entity_id', $errors[5]);
+    }
+
+    #[DbIsolation(true)]
+    #[DataFixture(Page::class, as: 'page')]
+    public function testWithoutCatalogOnlyProductAndCategoryRowsAreRejected(): void
+    {
+        $page = (string)DataFixtureStorageManager::getStorage()->get('page')->getId();
+        $store = (string)$this->store();
+        $manager = $this->createMock(Manager::class);
+        $manager->method('isEnabled')->willReturnCallback(
+            fn (string $module): bool => $module !== 'Magento_Catalog'
+        );
+        $objectManager = Bootstrap::getObjectManager();
+        $codec = $objectManager->get(Csv::class);
+        $csv = $codec->line(Csv::FIELDS);
+        foreach ([
+            ['custom', '0', 'loki-custom-nocatalog', 'target', '301', $store, '', '0', ''],
+            ['product', '1', 'loki-product-nocatalog', 'target', '0', $store, '', '1', ''],
+            ['category', '2', 'loki-category-nocatalog', 'target', '0', $store, '', '1', ''],
+            ['cms-page', $page, 'loki-page-nocatalog', 'cms/page/view/page_id/' . $page, '0', $store, '', '1', '']
+        ] as $row) {
+            $csv .= $codec->line($row);
+        }
+        $errors = $objectManager->create(Validator::class, ['moduleManager' => $manager])->validate($csv)['errors'];
+        self::assertSame([3, 4], array_keys($errors));
+        self::assertStringStartsWith('entity_type', $errors[3]);
+        self::assertStringContainsString('Magento_Catalog', $errors[3]);
+        self::assertStringStartsWith('entity_type', $errors[4]);
     }
 
     #[DataFixture(Store::class, as: 'store')]

@@ -56,6 +56,8 @@ removes abandoned transfer files.
   `view/adminhtml/layout/loki_url_rewrite_transfer_index.xml`.
 - No database schema changes are introduced. Core editing forms remain in use.
 - Flushing the cache discards pending previews.
+- Product and category rows are only accepted while Magento Catalog is enabled
+  (see the dependency contract ADR); other rows are unaffected.
 - Rewrites that break the import rules (other entity types, or paths with
   spaces or colons) make the whole file unimportable.
 - Import and export are synchronous. A full export was measured up to about
