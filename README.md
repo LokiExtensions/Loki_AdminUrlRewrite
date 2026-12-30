@@ -19,6 +19,13 @@ bin/magento cache:flush
 
 Run these commands from the Magento installation, in its PHP container when applicable. Enable the required modules as well; follow your installation's normal compilation and static-content deployment procedure for production mode.
 
+## Native forms
+Create, Edit and Delete use Magento's native forms and controllers. When you open the native form from this grid, the Back button, the Save redirect and the Delete redirect return to this grid and the core success or error messages are kept. The origin is remembered in the administrator's session from the `Referer` of the request; opening the form from the core listing keeps the core listing as the target. Only the core listing URL is ever replaced, and only by this grid's route.
+
+## Known limitations
+- Inline editing an empty request path is saved as an empty value by the core `inlineEdit` controller, which has no server-side validation. Validation is expected from a Loki Admin Components release with inline required-entry validation (unreleased); this module does not add its own guard.
+- Range filters (the `ID` column) are shown as an active filter but do not narrow the rows, and a mass action or export with a range filter acts on the unfiltered selection. Loki Admin Components hands the range to the core listing as a `from,to` string instead of `from`/`to` values (up to and including Loki Admin Components 1.6.0). Use text, store and redirect type filters until that is fixed there.
+
 ## Permissions
 The grid requires the ACL resource `Magento_UrlRewrite::urlrewrite`, like the core grid.
 CSV import and export use the child resources `Loki_AdminUrlRewrite::import` and `Loki_AdminUrlRewrite::export`, respectively. All CSV POST requests require a valid admin form key. Grant `import` deliberately: it allows creating any custom rewrite, including external redirects.
