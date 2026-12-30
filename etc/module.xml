@@ -5,6 +5,12 @@
             <module name="Loki_AdminComponents"/>
             <module name="Magento_Backend"/>
             <module name="Magento_UrlRewrite"/>
+            <module name="Magento_Store"/>
+            <module name="Magento_Ui"/>
+            <module name="Magento_Catalog"/>
+            <module name="Magento_CatalogUrlRewrite"/>
+            <module name="Magento_Cms"/>
+            <module name="Magento_Cron"/>
         </sequence>
     </module>
 </config>
