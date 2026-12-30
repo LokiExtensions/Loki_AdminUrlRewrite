@@ -31,6 +31,7 @@ class Preview extends Action implements HttpPostActionInterface
         try {
             $upload = $this->getRequest()->getFiles('csv_file');
             if (!is_array($upload) || (int)($upload['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK
+                // phpcs:ignore Magento2.Functions.DiscouragedFunction
                 || !is_string($upload['tmp_name'] ?? null) || !is_uploaded_file($upload['tmp_name'])
                 || (int)($upload['size'] ?? 0) > Csv::MAX_BYTES
             ) {

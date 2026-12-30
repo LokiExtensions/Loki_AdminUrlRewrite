@@ -14,9 +14,13 @@ $displayLimit = 100;
 ?>
 <?php if ($rejected): ?>
     <div id="rewrite-import-errors" class="message message-error error" role="alert" tabindex="-1" autofocus>
-        <h2><?= $escaper->escapeHtml(__('Import rejected: %1 records have errors', count($preview['errors']))) ?></h2>
+        <h2>
+            <?= $escaper->escapeHtml(__('Import rejected: %1 records have errors', count($preview['errors']))) ?>
+        </h2>
         <p>
-            <?= $escaper->escapeHtml(__('Nothing was imported. Fix every error below and upload the whole CSV again.')) ?>
+            <?= $escaper->escapeHtml(
+                __('Nothing was imported. Fix every error below and upload the whole CSV again.')
+            ) ?>
         </p>
     </div>
     <div class="admin__data-grid-wrap">
