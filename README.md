@@ -26,6 +26,7 @@ Create, Edit and Delete use Magento's native forms and controllers. When you ope
 ## Known limitations
 - Inline editing an empty request path is saved as an empty value by the core `inlineEdit` controller, which has no server-side validation. Validation is expected from a Loki Admin Components release with inline required-entry validation (unreleased); this module does not add its own guard.
 - Range filters (the `ID` column) are shown as an active filter but do not narrow the rows, and a mass action or export with a range filter acts on the unfiltered selection. Loki Admin Components hands the range to the core listing as a `from,to` string instead of `from`/`to` values (up to and including Loki Admin Components 1.6.0). Use text, store and redirect type filters until that is fixed there.
+- The grid's Export menu, which offers the CSV export, comes from Loki Admin Components. Its toggle does not yet tell assistive technology whether the menu is open and the menu does not close on Escape (up to and including Loki Admin Components 1.6.1). The CSV export itself is unaffected.
 
 ## Permissions
 The grid requires the ACL resource `Magento_UrlRewrite::urlrewrite`, like the core grid.
