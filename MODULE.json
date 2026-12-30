@@ -7,10 +7,7 @@
         "Magento_UrlRewrite",
         "Magento_Store",
         "Magento_Ui",
-        "Magento_Catalog",
-        "Magento_CatalogUrlRewrite",
-        "Magento_Cms",
-        "Magento_Cron"
+        "Magento_Cms"
     ],
     "phpcs_severity": "6",
     "phpstan_level": "1"
