@@ -45,7 +45,8 @@ async function filterFixture(page: Page, marker: string): Promise<void> {
 async function downloadCsv(page: Page): Promise<Buffer> {
     await lokiGrid(page).getByRole('button', {name: 'Export'}).click();
     const pending = page.waitForEvent('download');
-    await page.getByRole('link', {name: 'CSV (native fields)', exact: true}).click();
+    const csv = {name: 'CSV (native fields)', exact: true};
+    await page.getByRole('link', csv).or(page.getByRole('button', csv)).click();
     const download = await pending;
     expect(await download.failure()).toBeNull();
     expect(download.suggestedFilename()).toMatch(/\.csv$/);
