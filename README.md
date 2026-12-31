@@ -1,5 +1,17 @@
 # Loki_AdminUrlRewrite
 
+<!-- badges.specs.start -->
+<div class="github-specs-badges">
+
+![Magento version](https://img.shields.io/badge/Magento-2.4.6%20%7C%202.4.9-orange)
+![PHP version](https://img.shields.io/badge/PHP-8.2%E2%80%938.5-777BB4)
+![License](https://img.shields.io/badge/License-OSL--3.0-blue)
+![Latest Version](https://img.shields.io/packagist/v/loki/magento2-admin-url-rewrite)
+
+</div>
+<!-- badges.specs.end -->
+
+
 A URL Rewrites grid for the Magento 2 Admin Panel at **Marketing > SEO & Search > URL Rewrites (Loki)**, built with [Loki Admin Components](https://github.com/LokiExtensions/Loki_AdminComponents).
 
 The core `url_rewrite_listing` supplies columns, filters, sorting, paging, the Delete mass action, inline editing, row actions and the create button. Like the core listing, this grid has **no keyword search**. Bookmarks use the core listing namespace and remain scoped to the current administrator. Mass deletion and inline editing use the core controllers; create and edit open Magento's native forms. The grid also imports and exports rewrites as CSV. See [stories](stories/) for the behavior contract.
@@ -80,3 +92,17 @@ Examples show cell content before RFC 4180 CSV quoting; `\t` denotes an actual t
 | POST | `loki_url_rewrite/transfer/preview` | `csv_file` upload and `form_key` |
 | POST | `loki_url_rewrite/transfer/commit` | Hidden `token` and `form_key` |
 | POST | `loki_url_rewrite/transfer/export` | `form_key`, `namespace=url_rewrite_listing` and native grid selection/filter/bookmark fields |
+
+## Current status
+
+<!-- badges.test.start -->
+<div class="github-pipeline-badges">
+
+![Static Tests](https://img.shields.io/github/actions/workflow/status/LokiExtensions/Loki_AdminUrlRewrite/static-tests.yml?label=static-tests)
+![Unit Tests](https://img.shields.io/github/actions/workflow/status/LokiExtensions/Loki_AdminUrlRewrite/unit-tests.yml?label=unit-tests)
+![Integration Tests](https://img.shields.io/github/actions/workflow/status/LokiExtensions/Loki_AdminUrlRewrite/integration-tests.yml?label=integration-tests)
+![Playwright](https://img.shields.io/github/actions/workflow/status/LokiExtensions/Loki_AdminUrlRewrite/playwright.yml?label=playwright)
+![DI Compilation](https://img.shields.io/github/actions/workflow/status/LokiExtensions/Loki_AdminUrlRewrite/compile.yml?label=compile)
+
+</div>
+<!-- badges.test.end -->
