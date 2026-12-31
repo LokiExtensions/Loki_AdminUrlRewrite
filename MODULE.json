@@ -4,11 +4,36 @@
     "sequence": [
         "Loki_AdminComponents",
         "Magento_Backend",
-        "Magento_UrlRewrite",
+        "Magento_Cms",
         "Magento_Store",
         "Magento_Ui",
-        "Magento_Cms"
+        "Magento_UrlRewrite"
     ],
     "phpcs_severity": "6",
-    "phpstan_level": "1"
+    "phpstan_level": "1",
+    "php_versions": [
+        "8.1",
+        "8.2",
+        "8.3",
+        "8.4"
+    ],
+    "skip_magento_versions": [],
+    "skip_css_utils": false,
+    "modules": [
+        "Loki_AdminComponents",
+        "Magento_Backend",
+        "Magento_Cms",
+        "Magento_Store",
+        "Magento_Ui",
+        "Magento_UrlRewrite"
+    ],
+    "components": [
+        "loki_url_rewrite.grid"
+    ],
+    "config": [],
+    "tests": {
+        "unit": 47,
+        "integration": 32,
+        "functional": 33
+    }
 }
