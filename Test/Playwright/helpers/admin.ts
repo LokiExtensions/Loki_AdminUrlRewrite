@@ -5,7 +5,8 @@ export const adminPath = process.env.MAGENTO_BACKEND_FRONTNAME || process.env.AD
 export const adminUsername = process.env.MAGENTO_ADMIN_USER || process.env.ADMIN_USER || 'admin@loki-checkout.com';
 
 export function requireIsolatedHarness(): void {
-    if (process.env.LOKI_URL_REWRITE_ISOLATED !== '1' || !process.env.MAGENTO_ROOT) {
+    const isolated = process.env.LOKI_URL_REWRITE_ISOLATED === '1' || process.env.GITHUB_ACTIONS === 'true';
+    if (!isolated || !process.env.MAGENTO_ROOT) {
         throw new Error('URL rewrite tests require an isolated disposable installation: set LOKI_URL_REWRITE_ISOLATED=1 and MAGENTO_ROOT explicitly.');
     }
 }
@@ -21,11 +22,15 @@ export async function adminLogin(page: Page, username: string = adminUsername): 
 }
 
 export function magento(...args: string[]): string {
+    return execMagento([], args);
+}
+
+function execMagento(dockerOptions: string[], args: string[]): string {
     requireIsolatedHarness();
     const root = process.env.MAGENTO_ROOT!;
     const phpContainer = process.env.PHP_CONTAINER;
     return (phpContainer
-        ? execFileSync('docker', ['exec', '-w', root, phpContainer, ...args], {encoding: 'utf8'})
+        ? execFileSync('docker', ['exec', ...dockerOptions, '-w', root, phpContainer, ...args], {encoding: 'utf8'})
         : execFileSync(args[0], args.slice(1), {cwd: root, encoding: 'utf8'})
     ).trimEnd();
 }
@@ -34,14 +39,14 @@ export function sql(query: string): string {
     return magento('magerun2', '--skip-root-check', '--no-interaction', 'db:query', query);
 }
 
-function bootstrapPhp(statement: string): string {
-    return magento('php', '-r', `require 'app/bootstrap.php';
+function bootstrapPhp(statement: string, dockerOptions: string[] = []): string {
+    return execMagento(dockerOptions, ['php', '-r', `require 'app/bootstrap.php';
         $objectManager = \\Magento\\Framework\\App\\Bootstrap::create(BP, $_SERVER)->getObjectManager();
-        ${statement}`);
+        ${statement}`]);
 }
 
 export function cleanApplicationCache(): void {
-    bootstrapPhp('$objectManager->get(\\Magento\\Framework\\App\\CacheInterface::class)->clean();');
+    bootstrapPhp('$objectManager->get(\\Magento\\Framework\\App\\CacheInterface::class)->clean();', ['-u', 'root']);
 }
 
 export function secretKey(route: string, controller: string, action: string, formKey: string): string {
